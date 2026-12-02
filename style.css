@@ -16,7 +16,33 @@ body {
 }
 
 .wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.stage {
   position: relative;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 10px;
+  padding-left: 10px;
+  color: #7aa2f7;
+  text-shadow: 0 0 20px rgba(122, 162, 247, 0.4);
+}
+
+@media (max-height: 700px) {
+  .title {
+    font-size: 24px;
+    letter-spacing: 6px;
+  }
+  .wrapper {
+    gap: 8px;
+  }
 }
 
 .game-container {
