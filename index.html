@@ -40,7 +40,7 @@
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd>/<kbd>Esc</kbd> pausa</li>
           </ul>
         </div>
 
@@ -56,6 +56,24 @@
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="pause-menu" class="overlay hidden" role="dialog" aria-label="Menú de pausa">
+      <div class="overlay-box pause-box">
+        <p class="pause-title">PAUSA</p>
+        <button id="pause-resume" type="button" class="pause-btn">Reanudar</button>
+        <button id="pause-restart" type="button" class="pause-btn">Reiniciar</button>
+        <button id="pause-controls-toggle" type="button" class="pause-btn" aria-expanded="false" aria-controls="pause-controls">Ver controles</button>
+        <ul id="pause-controls" class="pause-controls hidden">
+          <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+          <li><kbd>↑</kbd> / <kbd>X</kbd> rotar</li>
+          <li><kbd>↓</kbd> bajar</li>
+          <li><kbd>Space</kbd> caída</li>
+          <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
+        </ul>
+        <button id="pause-level" type="button" class="pause-btn" aria-label="Nivel inicial">Nivel inicial</button>
+        <p class="pause-hint"><kbd>↑</kbd><kbd>↓</kbd> navegar &middot; <kbd>Enter</kbd> elegir &middot; <kbd>←</kbd><kbd>→</kbd> nivel</p>
       </div>
     </div>
     </div>
