@@ -86,6 +86,10 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+### Skins
+
+El selector `SKIN` del panel lateral cambia el estilo visual: **Retro**, **Neón**, **Pastel** y **Pixel art**. La elección se guarda en `localStorage` (`tetris-skin`) y funciona con el modo claro y oscuro. Las skins viven en el objeto `SKINS` de `game.js`.
+
 ### Tema claro / oscuro
 
 El juego inicia en **modo oscuro**. El botón `Modo claro` / `Modo oscuro` del panel lateral alterna el tema (también en pausa o game over) y la elección se guarda en `localStorage`. Los colores viven en variables CSS (`:root` y `[data-theme="light"]` en `style.css`) y en las paletas `COLORS` / `COLORS_LIGHT` de `game.js`.

@@ -18,6 +18,7 @@ Todo el juego vive en `game.js` (script clásico, `'use strict'`, estado global 
 Flujo: `init()` reinicia todo el estado y arranca `requestAnimationFrame(loop)`. `loop` acumula `dropAccum` y baja la pieza cuando supera `dropInterval`; si no puede bajar llama `lockPiece()` → `merge()` → `clearLines()` → `spawn()`. `spawn()` llama `endGame()` si la pieza nueva colisiona.
 
 Puntos no obvios:
+- Skins: el objeto `SKINS` (`retro`, `neon`, `pastel`, `pixel`) define por skin `palette` (dark/light; `null` = `COLORS`/`COLORS_LIGHT`), `bg`, `grid` y `drawBlock(context, px, py, color, size)`. `drawBlock` global delega en la skin activa; `getThemeColors()` devuelve la paleta de la skin. `setSkin` guarda en `localStorage` (`tetris-skin`), fija `data-skin` y las variables `--canvas-bg`/`--grid`, y llama `redraw()`. Añadir color de pieza exige tocar también las paletas de cada skin.
 - Piezas: matrices cuyos valores son el índice de color (1–7) en `COLORS`/`PIECES`; el mismo valor se guarda en `board` al fijar. `0` = vacío. Añadir pieza exige entrada en ambos arrays y cambiar el `7` hardcodeado en `randomPiece`.
 - Rotación: `rotateCW` + `tryRotate` con kicks horizontales `[0,-1,1,-2,2]`. No es SRS.
 - `collide` permite `ny < 0` (sobre el tablero) sin error; `merge` no lo protege.

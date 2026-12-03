@@ -168,11 +168,146 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
+// ==== Skins ====
+const SKIN_KEY = 'tetris-skin';
+const skinSelect = document.getElementById('skin-select');
+
+function roundedRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  if (context.roundRect) { context.roundRect(x, y, w, h, r); return; }
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+// Cada skin: paletas (null = COLORS/COLORS_LIGHT), fondo y grid por tema (bg null = el de CSS) y dibujo de bloque.
+const SKINS = {
+  retro: {
+    name: 'Retro',
+    palette: { dark: null, light: null },
+    bg: { dark: null, light: null },
+    grid: { dark: null, light: null },
+    drawBlock(context, px, py, color, size) {
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillRect(px + 1, py + 1, size - 2, 4);
+    },
+  },
+  neon: {
+    name: 'Neón',
+    palette: {
+      dark: [null, '#00f0ff', '#ffee00', '#d500f9', '#39ff14', '#ff1744', '#448aff', '#ff9100'],
+      light: [null, '#00f0ff', '#ffee00', '#d500f9', '#39ff14', '#ff1744', '#448aff', '#ff9100'],
+    },
+    bg: { dark: '#000000', light: '#000000' },
+    grid: { dark: '#1a1a22', light: '#1a1a22' },
+    drawBlock(context, px, py, color, size) {
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.fillStyle = color;
+      const a = context.globalAlpha;
+      context.globalAlpha = a * 0.35;
+      context.fillRect(px + 3, py + 3, size - 6, size - 6);
+      context.globalAlpha = a < 1 ? Math.min(1, a * 3) : 1; // el fantasma sigue visible
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.strokeRect(px + 3, py + 3, size - 6, size - 6);
+      context.shadowBlur = 0;
+      context.shadowColor = 'transparent';
+    },
+  },
+  pastel: {
+    name: 'Pastel',
+    palette: {
+      dark: [null, '#a8e6ef', '#ffe9a8', '#d7b8f0', '#b8e6c1', '#f5b5b5', '#b5d3f5', '#ffd1a1'],
+      light: [null, '#7fd0dc', '#f7d774', '#c39be0', '#8fd19e', '#f09a9a', '#8fb8ec', '#f5b074'],
+    },
+    bg: { dark: '#2b2638', light: '#fff7fb' },
+    grid: { dark: '#383248', light: '#f1e4ee' },
+    drawBlock(context, px, py, color, size) {
+      roundedRectPath(context, px + 1.5, py + 1.5, size - 3, size - 3, 7);
+      context.fillStyle = color;
+      context.fill();
+      roundedRectPath(context, px + 6, py + 4, size - 12, 4, 2);
+      context.fillStyle = 'rgba(255,255,255,0.45)';
+      context.fill();
+    },
+  },
+  pixel: {
+    name: 'Pixel art',
+    palette: {
+      dark: [null, '#29b6f6', '#fdd835', '#ab47bc', '#66bb6a', '#ef5350', '#5c6bc0', '#ff7043'],
+      light: [null, '#0288d1', '#f9a825', '#8e24aa', '#388e3c', '#d32f2f', '#3949ab', '#e64a19'],
+    },
+    bg: { dark: '#14141c', light: '#e9e4d4' },
+    grid: { dark: '#20202c', light: '#d6d0bc' },
+    drawBlock(context, px, py, color, size) {
+      const p = Math.max(1, Math.floor(size / 10)); // píxel de 3x3 con bloque de 30
+      const n = Math.floor(size / p);
+      context.fillStyle = color;
+      context.fillRect(px, py, n * p, n * p);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          let shade = null;
+          if (i === 0 || j === 0) shade = 'rgba(255,255,255,0.45)';
+          else if (i === n - 1 || j === n - 1) shade = 'rgba(0,0,0,0.45)';
+          else if ((i + j) % 2 === 0 && i > 1 && j > 1 && i < n - 2 && j < n - 2) shade = 'rgba(255,255,255,0.15)';
+          if (shade) {
+            context.fillStyle = shade;
+            context.fillRect(px + i * p, py + j * p, p, p);
+          }
+        }
+      }
+    },
+  },
+};
+
+let skinName = 'retro';
+
+function getSkin() { return SKINS[skinName]; }
+
+function getSkinBg() { return getSkin().bg[theme === 'light' ? 'light' : 'dark']; }
+
+// Sincroniza el fondo/borde CSS de los canvas con la skin activa
+function applySkinStyles() {
+  const root = document.documentElement;
+  const bg = getSkinBg();
+  const grid = getSkin().grid[theme === 'light' ? 'light' : 'dark'];
+  if (bg) root.style.setProperty('--canvas-bg', bg); else root.style.removeProperty('--canvas-bg');
+  if (grid) root.style.setProperty('--grid', grid); else root.style.removeProperty('--grid');
+  root.setAttribute('data-skin', skinName);
+}
+
+function clearCanvas(context, cv) {
+  const bg = getSkinBg();
+  context.clearRect(0, 0, cv.width, cv.height);
+  if (bg) {
+    context.fillStyle = bg;
+    context.fillRect(0, 0, cv.width, cv.height);
+  }
+}
+
+function setSkin(name, save) {
+  skinName = SKINS[name] ? name : 'retro';
+  if (skinSelect) skinSelect.value = skinName;
+  applySkinStyles();
+  if (save) {
+    try { localStorage.setItem(SKIN_KEY, skinName); } catch (_) { /* sin almacenamiento */ }
+  }
+  redraw();
+}
+
 const THEME_KEY = 'tetris-theme';
 const themeToggle = document.getElementById('theme-toggle');
 let theme = 'dark';
 
 function getThemeColors() {
+  const own = getSkin().palette[theme === 'light' ? 'light' : 'dark'];
+  if (own) return own;
   return theme === 'light' ? COLORS_LIGHT : COLORS;
 }
 
@@ -193,19 +328,16 @@ function setTheme(name, save) {
   if (save) {
     try { localStorage.setItem(THEME_KEY, theme); } catch (_) { /* sin almacenamiento */ }
   }
+  applySkinStyles();
   redraw();
 }
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = getThemeColors()[colorIndex];
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  getSkin().drawBlock(context, x * size, y * size, getThemeColors()[colorIndex], size);
+  context.restore();
 }
 
 function drawGrid() {
@@ -226,7 +358,7 @@ function drawGrid() {
 }
 
 function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  clearCanvas(ctx, canvas);
   drawGrid();
 
   // board
@@ -249,7 +381,7 @@ function draw() {
 
 function drawNext() {
   const NB = 30;
-  nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+  clearCanvas(nextCtx, nextCanvas);
   const shape = next.shape;
   const offX = Math.floor((4 - shape[0].length) / 2);
   const offY = Math.floor((4 - shape.length) / 2);
@@ -315,6 +447,7 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'SELECT') { e.target.blur(); }
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -346,9 +479,18 @@ themeToggle.addEventListener('click', () => {
   themeToggle.blur(); // evita que Espacio (caída) active el botón
 });
 
+skinSelect.addEventListener('change', () => {
+  setSkin(skinSelect.value, true);
+  skinSelect.blur(); // evita que flechas/Espacio cambien la skin durante el juego
+});
+
 // Por defecto oscuro; solo se usa claro si el usuario lo eligió antes
 let savedTheme = 'dark';
 try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) { /* ignorar */ }
 
+let savedSkin = 'retro';
+try { savedSkin = localStorage.getItem(SKIN_KEY) || 'retro'; } catch (_) { /* ignorar */ }
+
 init();
 setTheme(savedTheme, false);
+setSkin(savedSkin, false);
