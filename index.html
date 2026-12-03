@@ -55,7 +55,35 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="records-save" class="records-save hidden">
+          <label for="records-name">¡Nuevo record! Tu nombre:</label>
+          <div class="records-row">
+            <input id="records-name" type="text" maxlength="10" autocomplete="off" placeholder="Nombre" />
+            <button id="records-save-btn" type="button">Guardar</button>
+          </div>
+        </div>
+        <div id="records-results" class="records-results hidden">
+          <table class="records-table">
+            <thead><tr><th>#</th><th>Nombre</th><th>Puntos</th><th>Líneas</th><th>Combo</th></tr></thead>
+            <tbody id="records-body"></tbody>
+          </table>
+          <p id="records-summary" class="records-summary"></p>
+        </div>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="start-screen" class="overlay hidden">
+      <div class="overlay-box">
+        <p id="start-title">TETRIS</p>
+        <p class="records-heading">MEJORES PUNTUACIONES</p>
+        <table class="records-table">
+          <thead><tr><th>#</th><th>Nombre</th><th>Puntos</th><th>Líneas</th><th>Combo</th></tr></thead>
+          <tbody id="start-records-body"></tbody>
+        </table>
+        <p id="start-records-summary" class="records-summary"></p>
+        <button id="start-btn" type="button">Jugar</button>
+        <button id="start-clear-btn" type="button">Borrar records</button>
       </div>
     </div>
     </div>

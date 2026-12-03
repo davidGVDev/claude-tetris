@@ -86,6 +86,10 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+### Records
+
+Al abrir el juego aparece una pantalla de inicio con el top 5 local (`localStorage`, clave `tetris-records`) y el botón `Jugar`. Al terminar la partida, si la puntuación entra en el top 5 puedes escribir tu nombre (máx. 10 caracteres) y guardarla. Se registra también el mejor combo (piezas consecutivas que limpian líneas). `Borrar records` vacía la tabla tras confirmar.
+
 ### Tema claro / oscuro
 
 El juego inicia en **modo oscuro**. El botón `Modo claro` / `Modo oscuro` del panel lateral alterna el tema (también en pausa o game over) y la elección se guarda en `localStorage`. Los colores viven en variables CSS (`:root` y `[data-theme="light"]` en `style.css`) y en las paletas `COLORS` / `COLORS_LIGHT` de `game.js`.
