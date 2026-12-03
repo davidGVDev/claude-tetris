@@ -15,6 +15,18 @@ const COLORS = [
   '#ffb74d', // L - orange
 ];
 
+// Paleta para fondo claro (más oscura para mantener el contraste)
+const COLORS_LIGHT = [
+  null,
+  '#00acc1', // I
+  '#f9a825', // O
+  '#8e24aa', // T
+  '#43a047', // S
+  '#e53935', // Z
+  '#1e88e5', // J
+  '#fb8c00', // L
+];
+
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -156,9 +168,37 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
+const THEME_KEY = 'tetris-theme';
+const themeToggle = document.getElementById('theme-toggle');
+let theme = 'dark';
+
+function getThemeColors() {
+  return theme === 'light' ? COLORS_LIGHT : COLORS;
+}
+
+function redraw() {
+  if (!board || !current || !next) return;
+  draw();
+  drawNext();
+}
+
+function setTheme(name, save) {
+  theme = name === 'light' ? 'light' : 'dark';
+  if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  else document.documentElement.removeAttribute('data-theme');
+  const isLight = theme === 'light';
+  themeToggle.setAttribute('aria-pressed', String(isLight));
+  themeToggle.setAttribute('aria-label', 'Tema claro');
+  themeToggle.textContent = isLight ? 'Modo oscuro' : 'Modo claro';
+  if (save) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) { /* sin almacenamiento */ }
+  }
+  redraw();
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const color = getThemeColors()[colorIndex];
   context.globalAlpha = alpha ?? 1;
   context.fillStyle = color;
   context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
@@ -169,7 +209,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || '#22222e';
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -199,7 +239,7 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2);
+        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, theme === 'light' ? 0.35 : 0.2);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
@@ -301,4 +341,14 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
+themeToggle.addEventListener('click', () => {
+  setTheme(theme === 'light' ? 'dark' : 'light', true);
+  themeToggle.blur(); // evita que Espacio (caída) active el botón
+});
+
+// Por defecto oscuro; solo se usa claro si el usuario lo eligió antes
+let savedTheme = 'dark';
+try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) { /* ignorar */ }
+
 init();
+setTheme(savedTheme, false);
