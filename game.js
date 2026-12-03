@@ -118,7 +118,7 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
+    level = Math.max(baseLevel, Math.floor(lines / 10) + 1);
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   }
@@ -286,7 +286,8 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = startLevel;
+  baseLevel = startLevel;
+  level = baseLevel;
   paused = false;
   gameOver = false;
   dropInterval = Math.max(100, 1000 - (level - 1) * 90);
@@ -313,6 +314,7 @@ const pauseItems = [pauseResumeBtn, pauseRestartBtn, pauseControlsBtn, pauseLeve
 const RESUME_GUARD_MS = 150;
 
 let startLevel = 1;
+let baseLevel = 1; // nivel inicial de la partida en curso (fijado en init)
 try {
   const n = parseInt(localStorage.getItem(START_LEVEL_KEY), 10);
   if (n >= 1 && n <= 10) startLevel = n;
@@ -377,7 +379,7 @@ function handlePauseMenuKey(e) {
 }
 
 pauseItems.forEach((btn, i) => {
-  btn.addEventListener('mouseenter', () => { pauseIndex = i; });
+  btn.addEventListener('mouseenter', () => focusPauseItem(i));
   btn.addEventListener('focus', () => { pauseIndex = i; });
 });
 pauseResumeBtn.addEventListener('click', () => { togglePause(); pauseResumeBtn.blur(); });
@@ -394,6 +396,7 @@ pauseLevelBtn.addEventListener('click', () => {
 renderStartLevel();
 
 window.addEventListener('keyup', e => {
+  if (paused && e.code === 'Space') e.preventDefault(); // evita click por keyup en algunos navegadores
   downKeys.delete(e.code);
   ignoredKeys.delete(e.code);
 });
